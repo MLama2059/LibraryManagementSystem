@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Application.DTOs.IdentityDtos;
 using LibraryManagementSystem.Application.Interfaces;
+using LibraryManagementSystem.Domain.Constants;
 using LibraryManagementSystem.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using System;
@@ -34,6 +35,8 @@ namespace LibraryManagementSystem.Infrastructure.Services
                 return new RegisterResponseDto(false, result.Errors.Select(e => e.Description).ToArray());
             }
 
+            await _userManager.AddToRoleAsync(newUser, Roles.Member);
+
             return new RegisterResponseDto(true, Array.Empty<string>());
         }
 
@@ -42,12 +45,7 @@ namespace LibraryManagementSystem.Infrastructure.Services
             var user = await _userManager.FindByEmailAsync(dto.Email);
             if (user != null && await _userManager.CheckPasswordAsync(user, dto.Password))
             {
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.NameIdentifier, user.Id),
-                    new Claim(ClaimTypes.Name, user.Email!),
-                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-                };
+                var claims = await BuildClaimsAsync(user);
 
                 var accessToken = _jwtService.GenerateAccessToken(claims);
                 var refreshToken = _jwtService.GenerateRefreshToken();
@@ -79,13 +77,31 @@ namespace LibraryManagementSystem.Infrastructure.Services
                 return new AuthResponseDto(false, string.Empty, string.Empty, "Invalid or expired refresh token request.");
             }
 
-            var newAccessToken = _jwtService.GenerateAccessToken(principal.Claims);
+            var newAccessToken = _jwtService.GenerateAccessToken(await BuildClaimsAsync(user));
             var newRefreshToken = _jwtService.GenerateRefreshToken();
 
             user.RefreshToken = newRefreshToken;
             await _userManager.UpdateAsync(user);
             
             return new AuthResponseDto(true, newAccessToken, newRefreshToken, "Token refreshed successfully.");
+        }
+
+        private async Task<List<Claim>> BuildClaimsAsync(ApplicationUser user)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(ClaimTypes.Name, user.Email!),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            };
+
+            var roles = await _userManager.GetRolesAsync(user);
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
+            return claims;
         }
     }
 }

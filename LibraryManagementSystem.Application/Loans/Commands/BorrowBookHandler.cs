@@ -22,7 +22,7 @@ namespace LibraryManagementSystem.Application.Loans.Commands
             var loan = new Loan
             {
                 BookId = request.dto.BookId,
-                MemberId = request.dto.MemberId,
+                MemberId = request.memberId,
                 BorrowDate = DateTime.UtcNow,
                 DueDate = DateTime.UtcNow.AddDays(request.dto.LoanDays),
                 IsReturned = false

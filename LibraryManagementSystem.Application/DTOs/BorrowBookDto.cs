@@ -4,5 +4,5 @@ using System.Text;
 
 namespace LibraryManagementSystem.Application.DTOs
 {
-    public record BorrowBookDto(int BookId, string MemberId, int LoanDays = 14);
+    public record BorrowBookDto(int BookId, int LoanDays = 14);
 }
