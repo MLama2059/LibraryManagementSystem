@@ -70,5 +70,11 @@ namespace LibraryManagementSystem.Infrastructure.Services
                 return null;
             }
         }
+
+        public string HashToken(string token)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+            return Convert.ToHexString(bytes);
+        }
     }
 }

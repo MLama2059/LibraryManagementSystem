@@ -10,5 +10,6 @@ namespace LibraryManagementSystem.Application.Interfaces
         Task<RegisterResponseDto> RegisterAsync(RegisterRequestDto dto);
         Task<AuthResponseDto> LoginAsync(LoginRequestDto dto);
         Task<AuthResponseDto> RefreshTokenAsync(TokenRequestDto dto);
+        Task LogoutAsync(string userId);
     }
 }
