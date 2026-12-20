@@ -14,11 +14,12 @@ namespace LibraryManagementSystem.Application.Books.Validators
                 .NotEmpty().WithMessage("Book Id is required for borrowing.")
                 .GreaterThan(0).WithMessage("A valid Book Id is required for borrowing.");
 
-            RuleFor(x => x.dto.MemberId)
+            RuleFor(x => x.memberId)
                 .NotEmpty().WithMessage("Member Id is required for borrowing.");
 
             RuleFor(x => x.dto.LoanDays)
-                .GreaterThan(0).WithMessage("Loan duration must be at least 1 day.");
+                .GreaterThan(0).WithMessage("Loan duration must be at least 1 day.")
+                .LessThanOrEqualTo(30).WithMessage("Loan duration cannot exceed 30 days."); ;
         }
     }
 }

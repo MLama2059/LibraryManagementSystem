@@ -6,5 +6,5 @@ using System.Text;
 
 namespace LibraryManagementSystem.Application.Loans.Commands
 {
-    public record BorrowBookCommand(BorrowBookDto dto) : IRequest<bool>;
+    public record BorrowBookCommand(BorrowBookDto dto, string memberId) : IRequest<bool>;
 }

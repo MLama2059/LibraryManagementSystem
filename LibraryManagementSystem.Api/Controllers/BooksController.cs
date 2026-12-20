@@ -2,7 +2,9 @@
 using LibraryManagementSystem.Application.Books.Commands;
 using LibraryManagementSystem.Application.Books.Queries;
 using LibraryManagementSystem.Application.DTOs;
+using LibraryManagementSystem.Domain.Constants;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,6 +35,7 @@ namespace LibraryManagementSystem.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.Staff)]
         public async Task<IActionResult> CreateBook(CreateBookDto dto, [FromServices] IValidator<CreateBookCommand> _validator)
         {
             var command = new CreateBookCommand(dto);
@@ -49,6 +52,7 @@ namespace LibraryManagementSystem.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = Roles.Staff)]
         public async Task<IActionResult> UpdateBook(int id, UpdateBookDto dto, [FromServices] IValidator<UpdateBookCommand> _validator)
         {
             var command = new UpdateBookCommand(id, dto);
@@ -70,6 +74,7 @@ namespace LibraryManagementSystem.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> DeleteBook(int id)
         {
             var result = await _sender.Send(new DeleteBookCommand(id));
