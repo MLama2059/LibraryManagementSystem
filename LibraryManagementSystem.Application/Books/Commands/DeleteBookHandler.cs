@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Domain.Interfaces;
+﻿using LibraryManagementSystem.Application.Common;
+using LibraryManagementSystem.Domain.Interfaces;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -6,20 +7,20 @@ using System.Text;
 
 namespace LibraryManagementSystem.Application.Books.Commands
 {
-    public class DeleteBookHandler(IUnitOfWork _unitOfWork) : IRequestHandler<DeleteBookCommand, bool>
+    public class DeleteBookHandler(IUnitOfWork _unitOfWork) : IRequestHandler<DeleteBookCommand, Result>
     {
-        public async Task<bool> Handle(DeleteBookCommand request, CancellationToken cancellationToken)
+        public async Task<Result> Handle(DeleteBookCommand request, CancellationToken cancellationToken)
         {
             var existingBook = await _unitOfWork.Books.GetBookByIdAsync(request.id);
 
             if (existingBook == null)
             {
-                return false;
+                return Result.Failure(BookErrors.NotFound);
             }
 
             _unitOfWork.Books.DeleteBook(existingBook);
             await _unitOfWork.SaveChangesAsync();
-            return true;
+            return Result.Success();
         }
     }
 }

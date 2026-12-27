@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Domain.Entities;
+﻿using LibraryManagementSystem.Application.Common;
+using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using MediatR;
 using System;
@@ -7,14 +8,19 @@ using System.Text;
 
 namespace LibraryManagementSystem.Application.Loans.Commands
 {
-    public class BorrowBookHandler(IUnitOfWork _unitOfWork) : IRequestHandler<BorrowBookCommand, bool>
+    public class BorrowBookHandler(IUnitOfWork _unitOfWork) : IRequestHandler<BorrowBookCommand, Result>
     {
-        public async Task<bool> Handle(BorrowBookCommand request, CancellationToken cancellationToken)
+        public async Task<Result> Handle(BorrowBookCommand request, CancellationToken cancellationToken)
         {
             var existingBook = await _unitOfWork.Books.GetBookByIdAsync(request.dto.BookId);
-            if (existingBook == null || existingBook.AvailableCopies <= 0)
+            if (existingBook == null)
             {
-                return false;
+                return Result.Failure(BookErrors.NotFound);
+            }
+
+            if (existingBook.AvailableCopies <= 0)
+            {
+                return Result.Failure(BookErrors.NoCopiesAvailable);
             }
 
             existingBook.AvailableCopies--;
@@ -31,7 +37,7 @@ namespace LibraryManagementSystem.Application.Loans.Commands
             await _unitOfWork.Loans.AddLoanAsync(loan);
             await _unitOfWork.SaveChangesAsync();
 
-            return true;
+            return Result.Success();
         }
     }
 }
