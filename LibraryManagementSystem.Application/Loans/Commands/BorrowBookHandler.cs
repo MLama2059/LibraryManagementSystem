@@ -18,26 +18,37 @@ namespace LibraryManagementSystem.Application.Loans.Commands
                 return Result.Failure(BookErrors.NotFound);
             }
 
-            if (existingBook.AvailableCopies <= 0)
+            await _unitOfWork.BeginTransactionAsync();
+
+            try
             {
-                return Result.Failure(BookErrors.NoCopiesAvailable);
+                bool tookCopy = await _unitOfWork.Books.TryTakeCopyAsync(request.dto.BookId);
+                if (!tookCopy)
+                {
+                    await _unitOfWork.RollbackAsync();
+                    return Result.Failure(BookErrors.NoCopiesAvailable);
+                }
+
+                var loan = new Loan
+                {
+                    BookId = request.dto.BookId,
+                    MemberId = request.memberId,
+                    BorrowDate = DateTime.UtcNow,
+                    DueDate = DateTime.UtcNow.AddDays(request.dto.LoanDays),
+                    IsReturned = false
+                };
+
+                await _unitOfWork.Loans.AddLoanAsync(loan);
+                await _unitOfWork.SaveChangesAsync();
+                await _unitOfWork.CommitAsync();
+
+                return Result.Success();
             }
-
-            existingBook.AvailableCopies--;
-
-            var loan = new Loan
+            catch
             {
-                BookId = request.dto.BookId,
-                MemberId = request.memberId,
-                BorrowDate = DateTime.UtcNow,
-                DueDate = DateTime.UtcNow.AddDays(request.dto.LoanDays),
-                IsReturned = false
-            };
-
-            await _unitOfWork.Loans.AddLoanAsync(loan);
-            await _unitOfWork.SaveChangesAsync();
-
-            return Result.Success();
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
         }
     }
 }

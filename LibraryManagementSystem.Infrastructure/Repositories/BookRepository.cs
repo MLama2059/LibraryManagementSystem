@@ -34,5 +34,14 @@ namespace LibraryManagementSystem.Infrastructure.Repositories
         {
             _context.Books.Remove(book);
         }
+
+        public async Task<bool> TryTakeCopyAsync(int bookId)
+        {
+            var rowsChanged = await _context.Books
+                .Where(b => b.Id == bookId && b.AvailableCopies > 0)
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.AvailableCopies, b => b.AvailableCopies - 1));
+
+            return rowsChanged == 1;
+        }
     }
 }
