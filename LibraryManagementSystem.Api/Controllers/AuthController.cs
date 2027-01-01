@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Application.DTOs.IdentityDtos;
 using LibraryManagementSystem.Application.Interfaces;
 using LibraryManagementSystem.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -49,6 +50,20 @@ namespace LibraryManagementSystem.Api.Controllers
                 return Unauthorized(new { Message = result.Message });
             }
             return Ok(result);
+        }
+
+        [Authorize]
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId is null)
+            {
+                return Unauthorized();
+            }
+
+            await _authService.LogoutAsync(userId);
+            return NoContent();
         }
     }
 }

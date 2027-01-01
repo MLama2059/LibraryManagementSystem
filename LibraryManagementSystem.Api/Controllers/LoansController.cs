@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using LibraryManagementSystem.Api.Extensions;
 using LibraryManagementSystem.Application.DTOs;
 using LibraryManagementSystem.Application.Loans.Commands;
 using MediatR;
@@ -31,11 +32,11 @@ namespace LibraryManagementSystem.Api.Controllers
                 return BadRequest(validationResult.ToDictionary());
             }
 
-            bool result = await _sender.Send(command);
+            var result = await _sender.Send(command);
 
-            if (!result)
+            if (!result.IsSuccess)
             {
-                return BadRequest(new { Message = "The requested book is either not found or has no available copies remaining." });
+                return this.ToProblemResult(result.Error!);
             }
 
             return Ok(new { Message = "Book checked out successfully!" });

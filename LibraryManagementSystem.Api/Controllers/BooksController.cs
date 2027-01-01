@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using LibraryManagementSystem.Api.Extensions;
 using LibraryManagementSystem.Application.Books.Commands;
 using LibraryManagementSystem.Application.Books.Queries;
 using LibraryManagementSystem.Application.DTOs;
@@ -65,9 +66,9 @@ namespace LibraryManagementSystem.Api.Controllers
 
             var result = await _sender.Send(command );
 
-            if (!result)
+            if (!result.IsSuccess)
             {
-                return NotFound(new { Message = $"Cannot update. Book with Id {id} was not found." });
+                return this.ToProblemResult(result.Error!);
             }
 
             return NoContent();
@@ -79,9 +80,9 @@ namespace LibraryManagementSystem.Api.Controllers
         {
             var result = await _sender.Send(new DeleteBookCommand(id));
 
-            if (!result)
+            if (!result.IsSuccess)
             {
-                return NotFound(new { Message = $"Cannot delete. Book with Id {id} was not found." });
+                return this.ToProblemResult(result.Error!);
             }
 
             return NoContent();

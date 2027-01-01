@@ -51,7 +51,7 @@ namespace LibraryManagementSystem.Infrastructure.Services
                 var refreshToken = _jwtService.GenerateRefreshToken();
 
                 // Save refresh token details down to the user row
-                user.RefreshToken = refreshToken;
+                user.RefreshToken = _jwtService.HashToken(refreshToken);
                 user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
                 await _userManager.UpdateAsync(user);
 
@@ -72,7 +72,7 @@ namespace LibraryManagementSystem.Infrastructure.Services
             string email = principal.Identity!.Name!;
             var user = await _userManager.FindByEmailAsync(email);
 
-            if (user == null || user.RefreshToken != dto.RefreshToken || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
+            if (user == null || user.RefreshToken != _jwtService.HashToken(dto.RefreshToken) || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
             {
                 return new AuthResponseDto(false, string.Empty, string.Empty, "Invalid or expired refresh token request.");
             }
@@ -80,7 +80,7 @@ namespace LibraryManagementSystem.Infrastructure.Services
             var newAccessToken = _jwtService.GenerateAccessToken(await BuildClaimsAsync(user));
             var newRefreshToken = _jwtService.GenerateRefreshToken();
 
-            user.RefreshToken = newRefreshToken;
+            user.RefreshToken = _jwtService.HashToken(newRefreshToken);
             await _userManager.UpdateAsync(user);
             
             return new AuthResponseDto(true, newAccessToken, newRefreshToken, "Token refreshed successfully.");
@@ -102,6 +102,16 @@ namespace LibraryManagementSystem.Infrastructure.Services
             }
 
             return claims;
+        }
+
+        public async Task LogoutAsync(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null) return;
+
+            user.RefreshToken = null;
+            user.RefreshTokenExpiryTime = DateTime.UtcNow;
+            await _userManager.UpdateAsync(user);
         }
     }
 }

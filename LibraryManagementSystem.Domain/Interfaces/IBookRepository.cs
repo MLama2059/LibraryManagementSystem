@@ -12,5 +12,6 @@ namespace LibraryManagementSystem.Domain.Interfaces
         Task AddBookAsync(Book book);
         void UpdateBook(Book book);
         void DeleteBook(Book book);
+        Task<bool> TryTakeCopyAsync(int bookId);
     }
 }

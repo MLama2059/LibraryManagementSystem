@@ -9,5 +9,8 @@ namespace LibraryManagementSystem.Domain.Interfaces
         public IBookRepository Books { get; }
         public ILoanRepository Loans { get; }
         Task<int> SaveChangesAsync();
+        Task BeginTransactionAsync();
+        Task CommitAsync();
+        Task RollbackAsync();
     }
 }
